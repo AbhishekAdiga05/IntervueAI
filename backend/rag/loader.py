@@ -22,7 +22,7 @@ def load_job_description(file_path: str):
     elif suffix == ".docx":
         loader = Docx2txtLoader(file_path)
     elif suffix in {".txt", ".md", ".text"}:
-        loader = TextLoader(file_path)
+        loader = TextLoader(file_path, encoding="utf-8", autodetect_encoding=True)
     else:
         raise ValueError(f"Unsupported job description file type: {suffix or 'no extension'}")
 

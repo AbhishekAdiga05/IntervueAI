@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AuthCard } from "@/components/auth-card";
+import { API_DOCS_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 const navigation = [
@@ -153,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <a
             className="sidebar-docs"
-            href="http://127.0.0.1:8001/docs"
+            href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
           >

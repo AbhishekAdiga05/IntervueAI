@@ -78,6 +78,32 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(parsed["resume_filename"], "resume.txt")
         self.assertEqual(parsed["job_description_filename"], "role.txt")
 
+    def test_document_parse_supports_extensionless_mobile_uploads_and_utf8(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database = Path(temp_dir) / "test.sqlite3"
+            with patch.object(repository, "DATABASE_PATH", database), patch.object(
+                repository, "_is_postgres", return_value=False
+            ), TestClient(api.app) as client:
+                response = client.post(
+                    "/api/documents/parse",
+                    files={
+                        "resume": (
+                            "resume",
+                            "José • Built RAG — Python & FastAPI".encode("utf-8"),
+                            "text/plain; charset=utf-8",
+                        ),
+                        "job_description": (
+                            "job-description",
+                            b"# Role\nLooking for FastAPI experience.",
+                            "text/markdown",
+                        ),
+                    },
+                )
+        self.assertEqual(response.status_code, 200, response.text)
+        parsed = response.json()
+        self.assertIn("José", parsed["resume_text"])
+        self.assertIn("FastAPI experience", parsed["job_description"])
+
     def test_interview_api_persists_turns_and_final_report(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             database = Path(temp_dir) / "test.sqlite3"

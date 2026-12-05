@@ -36,6 +36,14 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_AUDIO_BYTES = 25 * 1024 * 1024
 MAX_EXTRACTED_CHARS = 50_000
 SUPPORTED_DOCUMENT_TYPES = {".pdf", ".docx", ".txt", ".md", ".text"}
+DOCUMENT_MIME_TO_SUFFIX = {
+    "application/pdf": ".pdf",
+    "application/x-pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "text/plain": ".txt",
+    "text/markdown": ".md",
+    "text/x-markdown": ".md",
+}
 SUPPORTED_AUDIO_TYPES = {".webm", ".wav", ".mp3", ".m4a", ".ogg", ".mp4", ".flac"}
 ELEVENLABS_STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
 ELEVENLABS_TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech"
@@ -81,6 +89,7 @@ _extra_origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[*_default_origins, *_extra_origins],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "Authorization", "Accept"],
@@ -145,11 +154,18 @@ async def _extract_upload(
 ) -> tuple[str, str]:
     filename = Path(upload.filename or "").name
     suffix = Path(filename).suffix.lower()
-    if not filename or suffix not in SUPPORTED_DOCUMENT_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail=f"{label} must be a PDF, DOCX, TXT, or Markdown file.",
-        )
+    content_type = (upload.content_type or "").split(";")[0].strip().lower()
+    if suffix not in SUPPORTED_DOCUMENT_TYPES:
+        mapped_suffix = DOCUMENT_MIME_TO_SUFFIX.get(content_type, "")
+        if mapped_suffix:
+            suffix = mapped_suffix
+            if not filename:
+                filename = f"{label.lower().replace(' ', '-')}{suffix}"
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{label} must be a PDF, DOCX, TXT, or Markdown file.",
+            )
     contents = await upload.read(MAX_UPLOAD_BYTES + 1)
     if not contents:
         raise HTTPException(status_code=400, detail=f"{label} file is empty.")
@@ -157,7 +173,9 @@ async def _extract_upload(
         raise HTTPException(status_code=413, detail=f"{label} must be smaller than 10 MB.")
 
     try:
-        with tempfile.TemporaryDirectory(prefix="intervueai-") as temp_dir:
+        with tempfile.TemporaryDirectory(
+            prefix="intervueai-", ignore_cleanup_errors=True
+        ) as temp_dir:
             path = Path(temp_dir) / f"{label.lower().replace(' ', '-')}{suffix}"
             path.write_bytes(contents)
             documents = load_job_description(str(path))

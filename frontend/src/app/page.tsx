@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthCard } from "@/components/auth-card";
+import { API_DOCS_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export default function LandingPage() {
@@ -30,7 +31,7 @@ export default function LandingPage() {
           <nav className="landing-links" aria-label="Landing navigation">
             <a href="#how-it-works">How it works</a>
             <a href="#features">Features</a>
-            <a href="http://127.0.0.1:8001/docs" target="_blank" rel="noreferrer">
+            <a href={API_DOCS_URL} target="_blank" rel="noreferrer">
               API Docs
             </a>
           </nav>

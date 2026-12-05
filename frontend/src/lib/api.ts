@@ -61,7 +61,13 @@ export type AnswerResponse = {
   report?: Report | null;
 };
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8001/api";
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (typeof window !== "undefined"
+    ? `${window.location.protocol}//${window.location.hostname}:8001/api`
+    : "http://127.0.0.1:8001/api");
+
+export const API_DOCS_URL = API_URL.replace(/\/api\/?$/, "/docs");
 
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
@@ -137,6 +143,9 @@ export async function deleteInterview(id: string): Promise<void> {
 }
 
 export function formatDate(value: string) {
-  const date = new Date(`${value.replace(" ", "T")}Z`);
+  const normalized = value.includes("T") ? value : value.replace(" ", "T");
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+  const date = new Date(hasTimezone ? normalized : `${normalized}Z`);
+  if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date);
 }

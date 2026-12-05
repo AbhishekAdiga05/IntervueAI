@@ -6,7 +6,17 @@ import { ChangeEvent, DragEvent, FormEvent, useState } from "react";
 import { parseDocuments } from "@/lib/api";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const ACCEPTED_TYPES = ".pdf,.docx,.txt,.md,.text";
+const ACCEPTED_EXTENSIONS = new Set([".pdf", ".docx", ".txt", ".md", ".text"]);
+const ACCEPTED_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/x-pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+  "text/markdown",
+  "text/x-markdown",
+]);
+const ACCEPTED_TYPES =
+  ".pdf,.docx,.txt,.md,.text,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown";
 const INTERVIEW_TYPES = [
   { id: "technical", title: "Technical", detail: "Core skills and concepts" },
   { id: "behavioral", title: "Behavioral", detail: "Experience and impact" },
@@ -82,11 +92,19 @@ export default function SetupPage() {
   function selectFile(kind: DocumentKind, file: File | null) {
     setFileErrors((current) => ({ ...current, [kind]: "" }));
     if (file) {
-      const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-      if (!ACCEPTED_TYPES.split(",").includes(extension)) {
+      const lastDot = file.name.lastIndexOf(".");
+      const extension = lastDot > 0 ? file.name.slice(lastDot).toLowerCase() : "";
+      const mimeType = file.type.split(";")[0].trim().toLowerCase();
+      if (!ACCEPTED_EXTENSIONS.has(extension) && !ACCEPTED_MIME_TYPES.has(mimeType)) {
         if (kind === "resume") setResume(null);
         else setJobDescription(null);
         setFileErrors((current) => ({ ...current, [kind]: "Use a PDF, DOCX, TXT, or Markdown file." }));
+        return;
+      }
+      if (file.size === 0) {
+        if (kind === "resume") setResume(null);
+        else setJobDescription(null);
+        setFileErrors((current) => ({ ...current, [kind]: "This file is empty. Choose a non-empty document." }));
         return;
       }
       if (file.size > MAX_FILE_SIZE) {
@@ -110,13 +128,17 @@ export default function SetupPage() {
     setBusy(true);
     try {
       const parsed = await parseDocuments(resume, jobDescription);
-      window.sessionStorage.setItem("intervueai_practice_setup", JSON.stringify({
-        position,
-        level,
-        interview_type: interviewType,
-        question_count: questionCount,
-        ...parsed,
-      }));
+      try {
+        window.sessionStorage.setItem("intervueai_practice_setup", JSON.stringify({
+          position,
+          level,
+          interview_type: interviewType,
+          question_count: questionCount,
+          ...parsed,
+        }));
+      } catch {
+        throw new Error("Could not save session data in browser storage. Check storage permissions or disable private browsing.");
+      }
       router.push("/practice");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not process these documents.");

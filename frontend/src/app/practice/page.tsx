@@ -144,8 +144,12 @@ export default function PracticePage() {
     } catch (cause) {
       stopPlayback();
       const message = cause instanceof Error ? cause.message : "Could not play question audio.";
-      if (message.toLowerCase().includes("interact") || message.toLowerCase().includes("autoplay")) {
-        setVoiceStatus("Click Listen on the question to hear it aloud.");
+      const isAutoplayBlocked =
+        (cause instanceof DOMException && cause.name === "NotAllowedError") ||
+        message.toLowerCase().includes("interact") ||
+        message.toLowerCase().includes("autoplay");
+      if (isAutoplayBlocked) {
+        setVoiceStatus("Tap Listen on the question to hear it aloud.");
       } else {
         setVoiceStatus(message);
       }
@@ -194,7 +198,10 @@ export default function PracticePage() {
       audioChunksRef.current = [];
 
       const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-      const mimeType = preferredTypes.find((type) => MediaRecorder.isTypeSupported(type));
+      const mimeType =
+        typeof MediaRecorder.isTypeSupported === "function"
+          ? preferredTypes.find((type) => MediaRecorder.isTypeSupported(type))
+          : undefined;
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 
       recorder.ondataavailable = (event) => {
@@ -207,7 +214,7 @@ export default function PracticePage() {
         stopMicStream();
         const chunks = audioChunksRef.current;
         audioChunksRef.current = [];
-        const actualType = recorder.mimeType || "audio/webm";
+        const actualType = recorder.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunks, { type: actualType });
 
         if (!blob.size) {
@@ -329,7 +336,12 @@ export default function PracticePage() {
   }
 
   useEffect(() => {
-    const stored = window.sessionStorage.getItem("intervueai_practice_setup");
+    let stored: string | null = null;
+    try {
+      stored = window.sessionStorage.getItem("intervueai_practice_setup");
+    } catch {
+      return;
+    }
     if (!stored) return;
     try {
       const prepared = JSON.parse(stored) as PreparedSetup;
@@ -337,11 +349,19 @@ export default function PracticePage() {
         throw new Error("The uploaded document setup is incomplete.");
       }
       setError("");
-      window.sessionStorage.removeItem("intervueai_practice_setup");
+      try {
+        window.sessionStorage.removeItem("intervueai_practice_setup");
+      } catch {
+        // Ignore storage errors
+      }
       void startInterview(undefined, prepared);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load the uploaded documents.");
-      window.sessionStorage.removeItem("intervueai_practice_setup");
+      try {
+        window.sessionStorage.removeItem("intervueai_practice_setup");
+      } catch {
+        // Ignore storage errors
+      }
     }
     // Consume a single handoff from the document setup page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -387,6 +407,11 @@ export default function PracticePage() {
         }
       }
     } catch (cause) {
+      setMessages((current) =>
+        current.length && current[current.length - 1].role === "candidate" && current[current.length - 1].content === cleanAnswer
+          ? current.slice(0, -1)
+          : current
+      );
       setAnswer(cleanAnswer);
       setError(cause instanceof Error ? cause.message : "Could not submit answer.");
     } finally {
@@ -407,6 +432,16 @@ export default function PracticePage() {
   }
 
   function resetInterview() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.onstop = null;
+      mediaRecorderRef.current.stop();
+    }
+    stopMicStream();
+    stopPlayback();
+    setRecording(false);
+    setTranscribing(false);
+    setRecordingSeconds(0);
+    setVoiceStatus("");
     setInterviewId(null);
     setMessages([]);
     setReport(null);
