@@ -2,6 +2,10 @@ export type Evidence = { source: string; content: string };
 
 export type Feedback = {
   score: number;
+  technical_accuracy?: number;
+  relevance?: number;
+  completeness?: number;
+  communication_score?: number;
   understanding: string;
   communication: string;
   strengths: string[];
@@ -34,6 +38,31 @@ export type InterviewSummary = {
   report: Report | null;
 };
 
+export type AreaScore = {
+  area: string;
+  average: number;
+};
+
+export type PerformanceTrendPoint = {
+  id: string;
+  position: string;
+  level: string;
+  interview_type: string;
+  created_at: string;
+  overall_score: number;
+};
+
+export type PerformanceAnalytics = {
+  total_sessions: number;
+  completed_sessions: number;
+  average_score: number | null;
+  strongest_area: AreaScore | null;
+  weakest_area: AreaScore | null;
+  area_scores: AreaScore[];
+  trends: PerformanceTrendPoint[];
+  history: InterviewSummary[];
+};
+
 export type StartResponse = {
   interview_id: string;
   first_question: string;
@@ -61,11 +90,32 @@ export type AnswerResponse = {
   report?: Report | null;
 };
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ??
-  (typeof window !== "undefined"
-    ? `${window.location.protocol}//${window.location.hostname}:8001/api`
-    : "http://127.0.0.1:8001/api");
+function resolveApiUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (typeof window === "undefined") {
+    return configured ?? "http://127.0.0.1:8001/api";
+  }
+  const browserFallback = `${window.location.protocol}//${window.location.hostname}:8001/api`;
+  if (!configured) {
+    return browserFallback;
+  }
+  // If .env.local sets 127.0.0.1/localhost, swap to the current host so mobile LAN devices work.
+  try {
+    const parsed = new URL(configured);
+    const isLocalHost = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+    const browserIsLocal =
+      window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+    if (isLocalHost && !browserIsLocal) {
+      parsed.hostname = window.location.hostname;
+      return parsed.toString().replace(/\/$/, "");
+    }
+  } catch {
+    return browserFallback;
+  }
+  return configured;
+}
+
+export const API_URL = resolveApiUrl();
 
 export const API_DOCS_URL = API_URL.replace(/\/api\/?$/, "/docs");
 

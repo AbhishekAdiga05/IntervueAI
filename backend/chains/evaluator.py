@@ -7,12 +7,36 @@ from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 
 class AnswerFeedback(BaseModel):
-    """Structured feedback for a single answer."""
+    """Structured feedback for a single answer across four core dimensions."""
 
     score: int = Field(
-        description="Score from 1-10 (1=poor, 10=excellent)",
+        description="Overall score from 1-10 (1=poor, 10=excellent)",
         ge=1,
         le=10
+    )
+    technical_accuracy: int = Field(
+        description="Technical accuracy of concepts and facts from 1-10",
+        ge=1,
+        le=10,
+        default=5,
+    )
+    relevance: int = Field(
+        description="How directly the answer addresses the question from 1-10",
+        ge=1,
+        le=10,
+        default=5,
+    )
+    completeness: int = Field(
+        description="Depth and completeness of the explanation from 1-10",
+        ge=1,
+        le=10,
+        default=5,
+    )
+    communication_score: int = Field(
+        description="Clarity, structure, and communication quality from 1-10",
+        ge=1,
+        le=10,
+        default=5,
     )
     understanding: str = Field(
         description="Assessment of conceptual understanding"
@@ -24,7 +48,7 @@ class AnswerFeedback(BaseModel):
         description="Specific things the candidate did well"
     )
     improvements: List[str] = Field(
-        description="Specific areas to improve"
+        description="Specific actionable suggestions to improve"
     )
     follow_up_question: Optional[str] = Field(
         description="A follow-up question to probe deeper",
@@ -64,8 +88,14 @@ def create_evaluator_simple():
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are an expert interview evaluator.
-Evaluate the candidate's answer to the given question.
-Be specific and constructive in your feedback.
+Evaluate the candidate's answer to the given question across four dimensions (each 1-10):
+1. technical_accuracy: correctness of technical concepts, terminology, and facts.
+2. relevance: how directly the answer addresses the question asked.
+3. completeness: whether key details, edge cases, or examples are covered.
+4. communication_score: clarity, structure, and conciseness of the explanation.
+
+Set `score` to a fair overall 1-10 score reflecting these four dimensions.
+Provide specific strengths and actionable improvement suggestions.
 
 Question: {question}
 Position level: {level}"""),
@@ -118,6 +148,10 @@ def safe_evaluate(evaluator, question, answer, level):
         # Return a default feedback
         return AnswerFeedback(
             score=5,
+            technical_accuracy=5,
+            relevance=5,
+            completeness=5,
+            communication_score=5,
             understanding="Could not evaluate - please try again",
             communication="N/A",
             strengths=["Answer was received"],

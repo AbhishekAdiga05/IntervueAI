@@ -2,6 +2,7 @@ langchain-community
 langchain-core
 langchain-groq
 langchain-text-splitters
+langgraph
 chromadb
 pydantic
 python-dotenv

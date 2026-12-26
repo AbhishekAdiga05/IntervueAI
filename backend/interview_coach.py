@@ -7,6 +7,7 @@ from backend.chains.evaluator import (
     safe_evaluate,
 )
 from backend.chains.interviewer import clear_session_history, create_interviewer
+from backend.rag.agentic_rag import build_agentic_rag_graph, create_relevance_grader
 
 
 class InterviewCoach:
@@ -31,6 +32,9 @@ class InterviewCoach:
         self.evaluator = create_evaluator_simple()
         self.report_generator = create_report_generator()
         self.retriever = None
+        self._relevance_grader = None
+        self._rag_graph = None
+        self._rag_graph_retriever = None
 
         if job_description_path:
             from backend.rag.setup import retriever_from_file
@@ -67,13 +71,13 @@ class InterviewCoach:
             "completed": False,
         }
         topic = clean_topics[0]
-        evidence = self._retrieve_evidence(topic)
-        question = self.interviewer.invoke(
-            {
-                **self._interview_settings(session, len(clean_topics)),
-                "input": self._question_prompt(topic, evidence),
-            },
-            config=self._session_config(session_id),
+        question, evidence = self._generate_question_with_rag(
+            session_id=session_id,
+            session=session,
+            topic=topic,
+            prompt_template=f"Start the interview. Ask question 1 about {topic} at medium difficulty.",
+            question_number=1,
+            total_questions=len(clean_topics),
         )
         session["current_question"] = question
         session["asked_questions"].append(question)
@@ -107,25 +111,24 @@ class InterviewCoach:
         self._adjust_difficulty(session)
         next_number = session["question_number"] + 1
         next_topic = session["topics"][next_number - 1]
-        evidence = self._retrieve_evidence(next_topic)
         previous_questions = "\n".join(
             f"- {q}" for q in session.get("asked_questions", [])
         )
-        prompt = (
+        prompt_template = (
             f"The candidate answered: {answer}\n"
             f"Feedback: {feedback.understanding}\n"
             f"Ask a NEW question {next_number} specifically about '{next_topic}' "
             f"at {session['difficulty']} difficulty.\n"
             f"Do NOT repeat or rephrase any of these previously asked questions:\n"
-            f"{previous_questions}\n"
-            f"{self._format_evidence(evidence)}"
+            f"{previous_questions}"
         )
-        next_question = self.interviewer.invoke(
-            {
-                **self._interview_settings(session, len(session["topics"]), next_number),
-                "input": prompt,
-            },
-            config=self._session_config(session_id),
+        next_question, evidence = self._generate_question_with_rag(
+            session_id=session_id,
+            session=session,
+            topic=next_topic,
+            prompt_template=prompt_template,
+            question_number=next_number,
+            total_questions=len(session["topics"]),
         )
         session["question_number"] = next_number
         session["current_question"] = next_question
@@ -160,6 +163,53 @@ class InterviewCoach:
     def get_current_evidence(self, session_id: str) -> list[dict[str, str]]:
         """Return the job-description excerpts used for the current question."""
         return list(self._get_session(session_id)["current_evidence"])
+
+    def _get_rag_graph(self):
+        """Build or reuse the LangGraph Agentic RAG workflow for the current retriever."""
+        if self._rag_graph is None or self._rag_graph_retriever is not self.retriever:
+            if self.retriever is not None and self._relevance_grader is None:
+                try:
+                    self._relevance_grader = create_relevance_grader()
+                except Exception:
+                    # Keep working in test or offline environments without an API key.
+                    self._relevance_grader = None
+            self._rag_graph = build_agentic_rag_graph(
+                retriever=self.retriever,
+                interviewer=self.interviewer,
+                grader=self._relevance_grader,
+            )
+            self._rag_graph_retriever = self.retriever
+        return self._rag_graph
+
+    def _generate_question_with_rag(
+        self,
+        session_id: str,
+        session: dict,
+        topic: str,
+        prompt_template: str,
+        question_number: int,
+        total_questions: int,
+    ) -> tuple[str, list[dict[str, str]]]:
+        """Run the LangGraph retrieve -> relevance check -> retry(max 1) -> generate workflow."""
+        graph = self._get_rag_graph()
+        result = graph.invoke(
+            {
+                "topic": topic,
+                "query": topic,
+                "position": self.position,
+                "interview_type": self.interview_type,
+                "prompt_template": prompt_template,
+                "session_id": session_id,
+                "interview_settings": self._interview_settings(
+                    session, total_questions, question_number
+                ),
+                "evidence": [],
+                "is_relevant": True,
+                "retry_count": 0,
+                "question": "",
+            }
+        )
+        return result["question"], result.get("evidence", [])
 
     def _question_prompt(self, topic: str, evidence: list[dict[str, str]]) -> str:
         return (

@@ -59,18 +59,26 @@ class FakeCoach:
 
 class ApiTests(unittest.TestCase):
     def test_document_parse_extracts_resume_and_job_description(self):
-        with TestClient(api.app) as client:
-            response = client.post(
-                "/api/documents/parse",
-                files={
-                    "resume": ("resume.txt", b"Built a RAG project with Python.", "text/plain"),
-                    "job_description": (
-                        "role.txt",
-                        b"Looking for Python and retrieval experience.",
-                        "text/plain",
-                    ),
-                },
-            )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database = Path(temp_dir) / "test.sqlite3"
+            with patch.object(repository, "DATABASE_PATH", database), patch.object(
+                repository, "_is_postgres", return_value=False
+            ), TestClient(api.app) as client:
+                response = client.post(
+                    "/api/documents/parse",
+                    files={
+                        "resume": (
+                            "resume.txt",
+                            b"Software Engineer Resume. Skills: Python, RAG, FastAPI. Projects: Built a RAG project with Python.",
+                            "text/plain",
+                        ),
+                        "job_description": (
+                            "role.txt",
+                            b"Job Description: Looking for a Software Engineer with Python and retrieval experience. Responsibilities include building APIs.",
+                            "text/plain",
+                        ),
+                    },
+                )
         self.assertEqual(response.status_code, 200, response.text)
         parsed = response.json()
         self.assertIn("RAG project", parsed["resume_text"])
@@ -89,13 +97,13 @@ class ApiTests(unittest.TestCase):
                     files={
                         "resume": (
                             "resume",
-                            "José • Built RAG — Python & FastAPI".encode("utf-8"),
-                            "text/plain; charset=utf-8",
+                            "José • Software Engineer • Skills: Python, FastAPI • Experience: Built RAG applications".encode("utf-8"),
+                            "application/octet-stream",
                         ),
                         "job_description": (
                             "job-description",
-                            b"# Role\nLooking for FastAPI experience.",
-                            "text/markdown",
+                            b"# Role\nWe are looking for FastAPI experience. Requirements: Python, backend skills, and API qualifications.",
+                            "application/octet-stream",
                         ),
                     },
                 )
@@ -103,6 +111,41 @@ class ApiTests(unittest.TestCase):
         parsed = response.json()
         self.assertIn("José", parsed["resume_text"])
         self.assertIn("FastAPI experience", parsed["job_description"])
+
+    def test_document_parse_rejects_unrelated_or_duplicate_documents(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database = Path(temp_dir) / "test.sqlite3"
+            with patch.object(repository, "DATABASE_PATH", database), patch.object(
+                repository, "_is_postgres", return_value=False
+            ), TestClient(api.app) as client:
+                unrelated = client.post(
+                    "/api/documents/parse",
+                    files={
+                        "resume": (
+                            "grocery.txt",
+                            b"Grocery shopping list: milk, bread, eggs, apples, butter, coffee, tea.",
+                            "text/plain",
+                        ),
+                        "job_description": (
+                            "jd.txt",
+                            b"Job Description: Looking for Python and FastAPI experience. Responsibilities include API design.",
+                            "text/plain",
+                        ),
+                    },
+                )
+                self.assertEqual(unrelated.status_code, 422)
+                self.assertIn("valid resume", unrelated.json()["detail"])
+
+                same_text = b"Software Engineer Resume. Skills: Python, FastAPI. Responsibilities and experience building APIs."
+                duplicate = client.post(
+                    "/api/documents/parse",
+                    files={
+                        "resume": ("resume.txt", same_text, "text/plain"),
+                        "job_description": ("jd.txt", same_text, "text/plain"),
+                    },
+                )
+                self.assertEqual(duplicate.status_code, 422)
+                self.assertIn("cannot be the same", duplicate.json()["detail"])
 
     def test_interview_api_persists_turns_and_final_report(self):
         with tempfile.TemporaryDirectory() as temp_dir:

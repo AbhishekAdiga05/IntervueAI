@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatDate, InterviewSummary, request } from "@/lib/api";
+import { formatDate, PerformanceAnalytics, request } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -11,13 +11,13 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [interviews, setInterviews] = useState<InterviewSummary[]>([]);
+  const [analytics, setAnalytics] = useState<PerformanceAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    request<InterviewSummary[]>("/interviews")
-      .then(setInterviews)
+    request<PerformanceAnalytics>("/analytics")
+      .then(setAnalytics)
       .catch((cause) =>
         setError(
           cause instanceof Error ? cause.message : "Could not load your interviews."
@@ -26,13 +26,11 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const completed = interviews.filter((item) => item.status === "completed");
-  const average = completed.length
-    ? (
-        completed.reduce((total, item) => total + (item.overall_score ?? 0), 0) /
-        completed.length
-      ).toFixed(1)
-    : "—";
+  const interviews = analytics?.history ?? [];
+  const trends = analytics?.trends ?? [];
+  const areaScores = analytics?.area_scores ?? [];
+  const average =
+    analytics?.average_score != null ? analytics.average_score.toFixed(1) : "—";
 
   const firstName = user?.name.split(" ")[0] ?? "Candidate";
 
@@ -48,19 +46,23 @@ export default function DashboardPage() {
         </Link>
       </section>
 
-      <section className="stats-grid" aria-label="Interview statistics">
+      <section className="stats-grid stats-grid-five" aria-label="Interview statistics">
         <article className="stat-card">
           <div className="stat-label">
             TOTAL SESSIONS <span className="stat-icon">◷</span>
           </div>
-          <div className="stat-value">{loading ? "…" : interviews.length}</div>
+          <div className="stat-value">
+            {loading ? "…" : (analytics?.total_sessions ?? 0)}
+          </div>
           <div className="stat-caption">All interviews</div>
         </article>
         <article className="stat-card">
           <div className="stat-label">
             COMPLETED <span className="stat-icon">✓</span>
           </div>
-          <div className="stat-value">{loading ? "…" : completed.length}</div>
+          <div className="stat-value">
+            {loading ? "…" : (analytics?.completed_sessions ?? 0)}
+          </div>
           <div className="stat-caption">Finished interviews</div>
         </article>
         <article className="stat-card">
@@ -72,6 +74,32 @@ export default function DashboardPage() {
             <small>{average !== "—" ? "/10" : ""}</small>
           </div>
           <div className="stat-caption">Completed reports</div>
+        </article>
+        <article className="stat-card">
+          <div className="stat-label">
+            STRONGEST AREA <span className="stat-icon">★</span>
+          </div>
+          <div className="stat-value stat-value-text">
+            {loading ? "…" : (analytics?.strongest_area?.area ?? "—")}
+          </div>
+          <div className="stat-caption">
+            {analytics?.strongest_area
+              ? `${analytics.strongest_area.average.toFixed(1)}/10 average`
+              : "Complete an interview"}
+          </div>
+        </article>
+        <article className="stat-card">
+          <div className="stat-label">
+            WEAKEST AREA <span className="stat-icon">△</span>
+          </div>
+          <div className="stat-value stat-value-text">
+            {loading ? "…" : (analytics?.weakest_area?.area ?? "—")}
+          </div>
+          <div className="stat-caption">
+            {analytics?.weakest_area
+              ? `${analytics.weakest_area.average.toFixed(1)}/10 average`
+              : "Focus next"}
+          </div>
         </article>
       </section>
 
@@ -175,37 +203,63 @@ export default function DashboardPage() {
               </div>
               <span className="plain-icon">⌁</span>
             </div>
-            {completed.length ? (
+            {trends.length ? (
               <>
                 <div className="trend-top">
                   <strong>
-                    {completed[0]?.overall_score ?? "—"}
+                    {trends[trends.length - 1]?.overall_score ?? "—"}
                     <small>/10</small>
                   </strong>
                   <span>Latest score</span>
                 </div>
                 <div className="score-bars" aria-label="Recent interview scores">
-                  {completed
-                    .slice(0, 7)
-                    .reverse()
-                    .map((item) => (
-                      <div
-                        key={item.id}
-                        title={`${item.position}: ${item.overall_score}/10`}
-                      >
-                        <i style={{ height: `${(item.overall_score ?? 0) * 10}%` }} />
-                      </div>
-                    ))}
+                  {trends.slice(-7).map((item) => (
+                    <div
+                      key={item.id}
+                      title={`${item.position} (${formatDate(item.created_at)}): ${item.overall_score}/10`}
+                    >
+                      <i style={{ height: `${item.overall_score * 10}%` }} />
+                    </div>
+                  ))}
                 </div>
                 <div className="trend-caption">
-                  <span>Recent completed sessions</span>
-                  <span>{completed.length} total</span>
+                  <span>Chronological sessions</span>
+                  <span>{trends.length} completed</span>
                 </div>
               </>
             ) : (
               <div className="chart-empty">
                 <span>—</span>
                 <p>Finish an interview to see your score trend.</p>
+              </div>
+            )}
+          </article>
+
+          <article className="panel area-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="section-kicker">EVALUATION BREAKDOWN</span>
+                <h2>Skill areas</h2>
+              </div>
+            </div>
+            {areaScores.length ? (
+              <div className="area-breakdown">
+                {areaScores.map((item) => (
+                  <div className="area-row" key={item.area}>
+                    <div className="area-row-head">
+                      <span>{item.area}</span>
+                      <b>{item.average.toFixed(1)}/10</b>
+                    </div>
+                    <div className="area-track">
+                      <i style={{ width: `${item.average * 10}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="chart-empty">
+                <span>—</span>
+                <p>Answer questions to see area-by-area averages.</p>
               </div>
             )}
           </article>

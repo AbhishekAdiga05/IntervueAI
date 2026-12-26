@@ -69,3 +69,28 @@ class InterviewSummary(BaseModel):
     created_at: str
     overall_score: int | None = None
     report: InterviewReport | None = None
+
+
+class AreaScore(BaseModel):
+    area: str
+    average: float
+
+
+class PerformanceTrendPoint(BaseModel):
+    id: str
+    position: str
+    level: str
+    interview_type: str
+    created_at: str
+    overall_score: int
+
+
+class PerformanceAnalytics(BaseModel):
+    total_sessions: int
+    completed_sessions: int
+    average_score: float | None = None
+    strongest_area: AreaScore | None = None
+    weakest_area: AreaScore | None = None
+    area_scores: list[AreaScore] = Field(default_factory=list)
+    trends: list[PerformanceTrendPoint] = Field(default_factory=list)
+    history: list[InterviewSummary] = Field(default_factory=list)

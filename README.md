@@ -1,22 +1,35 @@
 # IntervueAI
 
-**IntervueAI** is a full-stack AI technical interview practice platform built with **Next.js**, **FastAPI**, **LangChain**, **Groq**, **ChromaDB**, **ElevenLabs**, and **Neon (PostgreSQL + Auth)**.
+**IntervueAI** is a full-stack AI technical interview practice platform built with **Next.js**, **FastAPI**, **LangChain**, **LangGraph**, **Groq**, **ChromaDB**, **ElevenLabs**, and **Neon (PostgreSQL + Auth)**.
 
-It conducts realistic, multi-turn mock interviews tailored to a candidate's resume and target job description, supports two-way voice and text interaction, adapts question difficulty dynamically, and generates structured scorecards.
+It conducts realistic, multi-turn mock interviews tailored to a candidate's resume and target job description, supports two-way voice and text interaction, adapts question difficulty dynamically, evaluates answers across four concrete dimensions, and tracks performance trends over time.
+
+---
+
+## Screenshots
+
+### Performance Analytics Dashboard (`/dashboard`)
+![IntervueAI Overview Dashboard](docs/screenshots/dashboard.png)
+
+### Document Preparation & Validation (`/setup`)
+![IntervueAI Document Setup](docs/screenshots/setup.png)
+
+### Interview Practice Setup (`/practice`)
+![IntervueAI Practice Setup](docs/screenshots/practice.png)
 
 ---
 
 ## Key Features
 
+- **Agentic RAG with LangGraph (`StateGraph`):** Uses a 4-node workflow (`retrieve` → `check_relevance` → conditional `retry_retrieve` capped at 1 retry → `generate`) on top of ChromaDB and local ONNX embeddings so interview questions stay grounded in relevant resume and job-description context.
+- **Document Upload Validation & Mobile Support:** Validates that uploaded files are actual resumes and job descriptions (rejecting unrelated or duplicate documents), and supports extensionless/generic-MIME mobile uploads via magic-byte detection.
 - **Multi-Turn Interviews with Memory:** Maintains per-session conversation history (`InterviewerWithMemory`) and tracks asked questions so follow-up questions stay contextual without repeating.
-- **Inspectable RAG (Resume + Job Description):** Upload PDF, DOCX, TXT, or Markdown files in `/setup` (or paste a job description in `/practice`). ChromaDB retrieves relevant excerpts per topic and displays the exact evidence used behind each question.
 - **Two-Way Voice Mode (ElevenLabs TTS + STT):**
   - **AI Voice Questions:** Automatically speaks interviewer questions aloud using ElevenLabs (`eleven_flash_v2_5`) with per-question replay controls.
   - **Voice + Text Answers:** Record answers through your microphone and transcribe them with ElevenLabs Speech-to-Text (`scribe_v2`), or type directly.
-- **Explainable Difficulty Adaptation:** Starts at `medium` difficulty and adjusts (`easy` / `medium` / `hard`) deterministically in Python based on the average of the last two answer scores.
-- **Structured Feedback & Reproducible Reports:** Every answer receives typed Pydantic feedback (`score`, `understanding`, `communication`, `strengths`, `improvements`). Final `overall_score` is computed deterministically in Python alongside skill breakdowns and study topics.
-- **Authentication + Instant Demo Mode:** Supports real **Neon Auth (Better Auth)** email/password accounts alongside a **1-click Demo Login**.
-- **Cloud-Ready Persistence & Security:** Uses **Neon PostgreSQL** when `DATABASE_URL` is configured (with automatic local **SQLite** fallback), plus IP-based sliding-window rate limiting and security headers.
+- **4-Dimension Answer Evaluation & Adaptive Difficulty:** Uses LangChain + Pydantic structured output (`AnswerFeedback`) to score **Technical Accuracy**, **Relevance**, **Completeness**, and **Communication** (1–10), plus strengths and improvements. Difficulty (`easy` / `medium` / `hard`) adapts automatically based on the last two scores.
+- **SQL & Python Performance Tracking (`/api/analytics`):** Computes average score, strongest area, weakest area, skill breakdown, and chronological score trends deterministically without an extra AI agent.
+- **Authentication, Notifications & Persistence:** Supports **Neon Auth (Better Auth)** + **1-click Demo Login**, top-of-screen toast notifications, and **Neon PostgreSQL** with automatic local **SQLite** fallback.
 
 ---
 
@@ -27,13 +40,15 @@ flowchart LR
     U[Candidate] --> N[Next.js UI + Neon Auth]
     N -->|JSON / Multipart REST| F[FastAPI + Rate Limiter]
     F --> C[InterviewCoach Controller]
-    C --> H[Session Memory]
-    C --> R[ChromaDB Retriever]
-    C --> L[LangChain Chains]
-    R --> L
+    C --> G_RAG[LangGraph Agentic RAG]
+    G_RAG --> R[ChromaDB Retriever]
+    G_RAG --> L[Interviewer Chain + Memory]
+    C --> EV[4D Evaluator + Report Chains]
     L --> G[ChatGroq]
+    EV --> G
     F --> E[ElevenLabs TTS & Scribe v2 STT]
     F --> D[(Neon PostgreSQL / SQLite)]
+    D --> AN[SQL + Python Analytics]
 ```
 
 ---
@@ -44,7 +59,7 @@ flowchart LR
 |---|---|
 | **Frontend** | Next.js 16 (App Router, TypeScript), Geist & Geist Mono, `@neondatabase/auth` |
 | **Backend** | FastAPI, Pydantic, `httpx`, `python-multipart` |
-| **AI & RAG** | LangChain, Groq (`ChatGroq`), ChromaDB (local ONNX embeddings) |
+| **AI & RAG** | LangChain, LangGraph (`StateGraph`), Groq (`ChatGroq`), ChromaDB (local ONNX embeddings) |
 | **Voice** | ElevenLabs TTS (`eleven_flash_v2_5`) & STT (`scribe_v2`) |
 | **Database & Auth** | Neon PostgreSQL (`psycopg`), SQLite (local fallback), Neon Auth (Better Auth) |
 
@@ -112,7 +127,8 @@ npm run dev
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Health check |
-| `POST` | `/api/documents/parse` | Extract text from uploaded Resume & Job Description |
+| `GET` | `/api/analytics` | SQL + Python performance analytics (avg, strongest/weakest areas, trends) |
+| `POST` | `/api/documents/parse` | Extract & validate text from uploaded Resume & Job Description |
 | `GET` | `/api/interviews` | List recent interview summaries and reports |
 | `POST` | `/api/interviews` | Start a new interview session (with optional RAG context) |
 | `POST` | `/api/interviews/{id}/answers` | Evaluate an answer and get feedback / next question / report |

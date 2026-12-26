@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, DragEvent, FormEvent, useState } from "react";
+import { useToast } from "@/components/toast";
 import { parseDocuments } from "@/lib/api";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -16,7 +17,7 @@ const ACCEPTED_MIME_TYPES = new Set([
   "text/x-markdown",
 ]);
 const ACCEPTED_TYPES =
-  ".pdf,.docx,.txt,.md,.text,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown";
+  ".pdf,.docx,.txt,.md,.text,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain";
 const INTERVIEW_TYPES = [
   { id: "technical", title: "Technical", detail: "Core skills and concepts" },
   { id: "behavioral", title: "Behavioral", detail: "Experience and impact" },
@@ -79,6 +80,7 @@ function UploadCard({
 
 export default function SetupPage() {
   const router = useRouter();
+  const toast = useToast();
   const [resume, setResume] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState<File | null>(null);
   const [fileErrors, setFileErrors] = useState<Record<DocumentKind, string>>({ resume: "", jobDescription: "" });
@@ -95,24 +97,38 @@ export default function SetupPage() {
       const lastDot = file.name.lastIndexOf(".");
       const extension = lastDot > 0 ? file.name.slice(lastDot).toLowerCase() : "";
       const mimeType = file.type.split(";")[0].trim().toLowerCase();
-      if (!ACCEPTED_EXTENSIONS.has(extension) && !ACCEPTED_MIME_TYPES.has(mimeType)) {
+      const isGenericMobileFile =
+        extension === "" && (mimeType === "" || mimeType === "application/octet-stream");
+      const hasValidExtension = ACCEPTED_EXTENSIONS.has(extension);
+      const hasValidMime = ACCEPTED_MIME_TYPES.has(mimeType);
+
+      if (!isGenericMobileFile && !hasValidExtension && !(extension === "" && hasValidMime)) {
         if (kind === "resume") setResume(null);
         else setJobDescription(null);
-        setFileErrors((current) => ({ ...current, [kind]: "Use a PDF, DOCX, TXT, or Markdown file." }));
+        const msg = "Use a PDF, DOCX, TXT, or Markdown file.";
+        setFileErrors((current) => ({ ...current, [kind]: msg }));
+        toast.error(msg);
         return;
       }
       if (file.size === 0) {
         if (kind === "resume") setResume(null);
         else setJobDescription(null);
-        setFileErrors((current) => ({ ...current, [kind]: "This file is empty. Choose a non-empty document." }));
+        const msg = "This file is empty. Choose a non-empty document.";
+        setFileErrors((current) => ({ ...current, [kind]: msg }));
+        toast.error(msg);
         return;
       }
       if (file.size > MAX_FILE_SIZE) {
         if (kind === "resume") setResume(null);
         else setJobDescription(null);
-        setFileErrors((current) => ({ ...current, [kind]: "Files must be 10 MB or smaller." }));
+        const msg = "Files must be 10 MB or smaller.";
+        setFileErrors((current) => ({ ...current, [kind]: msg }));
+        toast.error(msg);
         return;
       }
+      toast.success(`${kind === "resume" ? "Resume" : "Job description"} "${file.name}" added.`);
+    } else {
+      toast.info(`${kind === "resume" ? "Resume" : "Job description"} removed.`);
     }
     if (kind === "resume") setResume(file);
     else setJobDescription(file);
@@ -121,6 +137,11 @@ export default function SetupPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    const cleanPosition = position.trim();
+    if (cleanPosition.length < 2) {
+      setError("Enter a target role with at least 2 characters.");
+      return;
+    }
     if (!resume || !jobDescription) {
       setError("Upload both your resume and the job description to continue.");
       return;
@@ -130,7 +151,7 @@ export default function SetupPage() {
       const parsed = await parseDocuments(resume, jobDescription);
       try {
         window.sessionStorage.setItem("intervueai_practice_setup", JSON.stringify({
-          position,
+          position: cleanPosition,
           level,
           interview_type: interviewType,
           question_count: questionCount,
@@ -139,9 +160,18 @@ export default function SetupPage() {
       } catch {
         throw new Error("Could not save session data in browser storage. Check storage permissions or disable private browsing.");
       }
+      toast.success("Documents verified! Starting interview…");
       router.push("/practice");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not process these documents.");
+      const message = cause instanceof Error ? cause.message : "Could not process these documents.";
+      const lowered = message.toLowerCase();
+      if (lowered.includes("resume") && !lowered.includes("job description")) {
+        setFileErrors((current) => ({ ...current, resume: message }));
+      } else if (lowered.includes("job description") && !lowered.includes("resume")) {
+        setFileErrors((current) => ({ ...current, jobDescription: message }));
+      }
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }

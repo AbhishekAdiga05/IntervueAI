@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/toast";
 import {
   AnswerResponse,
   Evidence,
@@ -58,6 +59,7 @@ const ROLE_PRESETS = [
 ];
 
 export default function PracticePage() {
+  const toast = useToast();
   const [position, setPosition] = useState("GenAI Engineer");
   const [level, setLevel] = useState("junior");
   const [interviewType, setInterviewType] = useState("technical");
@@ -328,8 +330,11 @@ export default function PracticePage() {
       if (voiceRepliesEnabled) {
         void speakMessage(0, result.first_question);
       }
+      toast.success("Interview started.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not start interview.");
+      const message = cause instanceof Error ? cause.message : "Could not start interview.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -391,6 +396,7 @@ export default function PracticePage() {
             feedback: result.feedback,
           },
         ]);
+        toast.success("Interview completed! Your report is ready.");
       } else if (result.next_question) {
         const nextIndex = messages.length + 1;
         setMessages((current) => [
@@ -448,6 +454,7 @@ export default function PracticePage() {
     setRemaining(0);
     setAnswer("");
     setError("");
+    toast.info("Interview session ended.");
   }
 
   const questionNumber = Math.max(1, questionCount - remaining + (interviewId ? 1 : 0));
@@ -815,6 +822,13 @@ export default function PracticePage() {
 }
 
 function FeedbackCard({ feedback }: { feedback: Feedback }) {
+  const dimensions = [
+    ["Technical accuracy", feedback.technical_accuracy],
+    ["Relevance", feedback.relevance],
+    ["Completeness", feedback.completeness],
+    ["Communication", feedback.communication_score],
+  ].filter((item): item is [string, number] => typeof item[1] === "number");
+
   return (
     <details className="feedback-card">
       <summary>
@@ -825,6 +839,21 @@ function FeedbackCard({ feedback }: { feedback: Feedback }) {
         <span>Answer feedback</span>
         <span className="feedback-expand">VIEW DETAILS ＋</span>
       </summary>
+      {dimensions.length > 0 && (
+        <div className="feedback-dimensions">
+          {dimensions.map(([label, value]) => (
+            <div className="feedback-dimension" key={label}>
+              <div>
+                <span>{label}</span>
+                <b>{value}/10</b>
+              </div>
+              <div className="dimension-track">
+                <i style={{ width: `${value * 10}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="feedback-grid">
         <section>
           <b>Understanding</b>

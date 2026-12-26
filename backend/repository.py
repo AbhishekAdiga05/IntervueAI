@@ -26,19 +26,25 @@ def _is_postgres() -> bool:
 @contextmanager
 def _connect() -> Iterator[tuple[Any, bool]]:
     if _is_postgres():
-        import psycopg
-        from psycopg.rows import dict_row
-
-        connection = psycopg.connect(_database_url(), row_factory=dict_row)
+        pg_connection = None
         try:
-            yield connection, True
-            connection.commit()
-        except Exception:
-            connection.rollback()
-            raise
-        finally:
-            connection.close()
-        return
+            import psycopg
+            from psycopg.rows import dict_row
+
+            pg_connection = psycopg.connect(_database_url(), row_factory=dict_row, connect_timeout=5)
+        except Exception as error:
+            print(f"[repository] PostgreSQL unavailable ({error}); using local SQLite at {DATABASE_PATH}")
+
+        if pg_connection is not None:
+            try:
+                yield pg_connection, True
+                pg_connection.commit()
+            except Exception:
+                pg_connection.rollback()
+                raise
+            finally:
+                pg_connection.close()
+            return
 
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DATABASE_PATH)
@@ -260,3 +266,91 @@ def delete_interview(interview_id: str) -> bool:
             (interview_id,),
         )
         return (cursor.rowcount or 0) > 0
+
+
+def get_performance_analytics(limit: int = 20) -> dict[str, Any]:
+    """Compute interview performance metrics using SQL queries and Python aggregation."""
+    with _connect() as (connection, is_pg):
+        order_asc = "created_at ASC" if is_pg else "created_at ASC, rowid ASC"
+        interview_rows = connection.execute(
+            f"SELECT id, position, level, interview_type, status, created_at, overall_score, report_json "
+            f"FROM interviews ORDER BY {order_asc}"
+        ).fetchall()
+        feedback_rows = connection.execute(
+            "SELECT feedback_json FROM interview_turns WHERE feedback_json IS NOT NULL"
+        ).fetchall()
+
+    total_sessions = len(interview_rows)
+    completed_rows = [
+        row for row in interview_rows if row["status"] == "completed" and row["overall_score"] is not None
+    ]
+    completed_sessions = len(completed_rows)
+    average_score = (
+        round(sum(row["overall_score"] for row in completed_rows) / completed_sessions, 1)
+        if completed_sessions
+        else None
+    )
+
+    area_buckets: dict[str, list[int]] = {
+        "Technical Accuracy": [],
+        "Relevance": [],
+        "Completeness": [],
+        "Communication": [],
+        "Problem Solving": [],
+    }
+
+    # Aggregate turn-level evaluation dimensions from stored feedback_json.
+    for row in feedback_rows:
+        feedback = json.loads(row["feedback_json"])
+        if isinstance(feedback.get("technical_accuracy"), (int, float)):
+            area_buckets["Technical Accuracy"].append(int(feedback["technical_accuracy"]))
+        if isinstance(feedback.get("relevance"), (int, float)):
+            area_buckets["Relevance"].append(int(feedback["relevance"]))
+        if isinstance(feedback.get("completeness"), (int, float)):
+            area_buckets["Completeness"].append(int(feedback["completeness"]))
+        if isinstance(feedback.get("communication_score"), (int, float)):
+            area_buckets["Communication"].append(int(feedback["communication_score"]))
+
+    # Include report-level problem solving (and fallback skills for older sessions).
+    for row in completed_rows:
+        if not row["report_json"]:
+            continue
+        report = json.loads(row["report_json"])
+        if isinstance(report.get("problem_solving"), (int, float)):
+            area_buckets["Problem Solving"].append(int(report["problem_solving"]))
+        if not area_buckets["Technical Accuracy"] and isinstance(report.get("technical_skills"), (int, float)):
+            area_buckets["Technical Accuracy"].append(int(report["technical_skills"]))
+        if not area_buckets["Communication"] and isinstance(report.get("communication_skills"), (int, float)):
+            area_buckets["Communication"].append(int(report["communication_skills"]))
+
+    area_scores = [
+        {"area": area, "average": round(sum(scores) / len(scores), 1)}
+        for area, scores in area_buckets.items()
+        if scores
+    ]
+
+    strongest_area = max(area_scores, key=lambda item: item["average"]) if area_scores else None
+    weakest_area = min(area_scores, key=lambda item: item["average"]) if area_scores else None
+
+    trends = [
+        {
+            "id": row["id"],
+            "position": row["position"],
+            "level": row["level"],
+            "interview_type": row["interview_type"],
+            "created_at": row["created_at"],
+            "overall_score": row["overall_score"],
+        }
+        for row in completed_rows[-limit:]
+    ]
+
+    return {
+        "total_sessions": total_sessions,
+        "completed_sessions": completed_sessions,
+        "average_score": average_score,
+        "strongest_area": strongest_area,
+        "weakest_area": weakest_area,
+        "area_scores": area_scores,
+        "trends": trends,
+        "history": list_interviews(limit=limit),
+    }

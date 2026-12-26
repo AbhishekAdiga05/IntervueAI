@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useToast } from "@/components/toast";
 import { deleteInterview, formatDate, InterviewSummary, request } from "@/lib/api";
 
 export default function ReportsPage() {
+  const toast = useToast();
   const [interviews, setInterviews] = useState<InterviewSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,8 +27,11 @@ export default function ReportsPage() {
     try {
       await deleteInterview(id);
       setInterviews((current) => current.filter((item) => item.id !== id));
+      toast.success("Interview deleted.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not delete session.");
+      const message = cause instanceof Error ? cause.message : "Could not delete session.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeletingId(null);
     }
@@ -106,6 +111,7 @@ function ReportRow({
   deleting: boolean;
   onDelete: (id: string) => void;
 }) {
+  const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
   const report = item.report;
@@ -126,6 +132,7 @@ function ReportRow({
     ].join("\n");
     void navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
+      toast.success("Report summary copied to clipboard.");
       window.setTimeout(() => setCopied(false), 1800);
     });
   }

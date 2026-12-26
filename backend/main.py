@@ -19,6 +19,7 @@ from backend.schemas import (
     HealthResponse,
     InterviewSummary,
     ParsedDocuments,
+    PerformanceAnalytics,
     StartInterviewRequest,
     StartInterviewResponse,
     SubmitAnswerRequest,
@@ -149,14 +150,40 @@ def list_interviews(limit: int = 50) -> list[InterviewSummary]:
     ]
 
 
+@app.get("/api/analytics", response_model=PerformanceAnalytics)
+def performance_analytics(limit: int = 20) -> PerformanceAnalytics:
+    """Return SQL + Python computed interview performance analytics."""
+    data = repository.get_performance_analytics(limit=max(1, min(limit, 100)))
+    return PerformanceAnalytics(**data)
+
+
 async def _extract_upload(
     upload: UploadFile, label: str, max_extracted_chars: int
 ) -> tuple[str, str]:
     filename = Path(upload.filename or "").name
     suffix = Path(filename).suffix.lower()
     content_type = (upload.content_type or "").split(";")[0].strip().lower()
+
+    contents = await upload.read(MAX_UPLOAD_BYTES + 1)
+    if not contents:
+        raise HTTPException(status_code=400, detail=f"{label} file is empty.")
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"{label} must be smaller than 10 MB.")
+
     if suffix not in SUPPORTED_DOCUMENT_TYPES:
         mapped_suffix = DOCUMENT_MIME_TO_SUFFIX.get(content_type, "")
+        if not mapped_suffix and (not suffix or content_type in {"", "application/octet-stream"}):
+            # Mobile file pickers often omit extensions/MIME types; sniff magic bytes safely.
+            if contents.startswith(b"%PDF-"):
+                mapped_suffix = ".pdf"
+            elif contents.startswith(b"PK\x03\x04") and b"word/" in contents[:4096]:
+                mapped_suffix = ".docx"
+            elif b"\x00" not in contents[:1024]:
+                try:
+                    contents.decode("utf-8")
+                    mapped_suffix = ".txt"
+                except UnicodeDecodeError:
+                    mapped_suffix = ""
         if mapped_suffix:
             suffix = mapped_suffix
             if not filename:
@@ -166,11 +193,6 @@ async def _extract_upload(
                 status_code=400,
                 detail=f"{label} must be a PDF, DOCX, TXT, or Markdown file.",
             )
-    contents = await upload.read(MAX_UPLOAD_BYTES + 1)
-    if not contents:
-        raise HTTPException(status_code=400, detail=f"{label} file is empty.")
-    if len(contents) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"{label} must be smaller than 10 MB.")
 
     try:
         with tempfile.TemporaryDirectory(
@@ -196,6 +218,96 @@ async def _extract_upload(
     return filename, extracted
 
 
+_RESUME_STRONG_SIGNALS = {
+    "experience", "work experience", "education", "skills", "technical skills",
+    "projects", "summary", "objective", "certifications", "achievements",
+    "internship", "curriculum vitae", "resume", "university", "college",
+    "bachelor", "master", "b.tech", "b.e", "m.tech", "cgpa", "gpa",
+    "github", "linkedin", "references", "languages",
+}
+
+_JD_STRONG_SIGNALS = {
+    "responsibilities", "key responsibilities", "requirements", "qualifications",
+    "preferred qualifications", "minimum qualifications", "job description",
+    "about the role", "what you'll do", "what you will do", "we are looking for",
+    "we are seeking", "ideal candidate", "required skills", "role overview",
+    "position summary", "who you are", "benefits", "compensation", "salary",
+    "equal opportunity", "apply now", "must have", "nice to have",
+}
+
+_NON_DOCUMENT_SIGNALS = {
+    "invoice", "subtotal", "total due", "amount due", "receipt", "tax invoice",
+    "bill to", "ship to", "order number", "table of contents", "chapter 1",
+    "syllabus", "ingredients", "instructions:", "directions:", "calories",
+}
+
+
+def _validate_document_content(text: str, kind: str) -> None:
+    """Reject files that do not look like a resume or job description."""
+    words = text.split()
+    if len(text.strip()) < 60 or len(words) < 10:
+        raise HTTPException(
+            status_code=422,
+            detail=f"The uploaded {kind} is too short. Please upload a complete {kind}.",
+        )
+
+    lowered = text.lower()
+
+    if kind == "resume":
+        resume_hits = sum(1 for s in _RESUME_STRONG_SIGNALS if s in lowered)
+        if "@" in lowered:
+            resume_hits += 1
+        jd_hits = sum(1 for s in _JD_STRONG_SIGNALS if s in lowered)
+        noise_hits = sum(1 for s in _NON_DOCUMENT_SIGNALS if s in lowered)
+
+        if noise_hits >= 2 and resume_hits < 3:
+            raise HTTPException(
+                status_code=422,
+                detail="This file does not appear to be a resume. Please upload your actual resume (PDF, DOCX, or TXT).",
+            )
+        if jd_hits >= 3 and resume_hits < 2:
+            raise HTTPException(
+                status_code=422,
+                detail="This looks like a job description, not a resume. Please upload your resume in the Resume field.",
+            )
+        if resume_hits < 2:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "The uploaded Resume file does not appear to be a valid resume. "
+                    "Include sections like Experience, Education, Skills, or Projects."
+                ),
+            )
+        return
+
+    # Job description validation
+    jd_hits = sum(1 for s in _JD_STRONG_SIGNALS if s in lowered)
+    resume_only_hits = sum(
+        1 for s in {"cgpa", "gpa", "b.tech", "curriculum vitae", "github.com", "linkedin.com/in"}
+        if s in lowered
+    )
+    noise_hits = sum(1 for s in _NON_DOCUMENT_SIGNALS if s in lowered)
+
+    if noise_hits >= 2 and jd_hits < 3:
+        raise HTTPException(
+            status_code=422,
+            detail="This file does not appear to be a job description. Please upload a valid job description.",
+        )
+    if resume_only_hits >= 2 and jd_hits < 2:
+        raise HTTPException(
+            status_code=422,
+            detail="This looks like a resume, not a job description. Please upload the job description in the Job description field.",
+        )
+    if jd_hits < 2:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "The uploaded Job description file does not appear to be a valid job description. "
+                "Include details such as Responsibilities, Requirements, Qualifications, or Role overview."
+            ),
+        )
+
+
 @app.post("/api/documents/parse", response_model=ParsedDocuments)
 async def parse_documents(
     resume: UploadFile = File(...),
@@ -207,6 +319,13 @@ async def parse_documents(
     jd_filename, jd_text = await _extract_upload(
         job_description, "Job description", 20_000
     )
+    if resume_text.strip().lower() == jd_text.strip().lower():
+        raise HTTPException(
+            status_code=422,
+            detail="Resume and job description cannot be the same document.",
+        )
+    _validate_document_content(resume_text, "resume")
+    _validate_document_content(jd_text, "job description")
     return ParsedDocuments(
         resume_text=resume_text,
         job_description=jd_text,
