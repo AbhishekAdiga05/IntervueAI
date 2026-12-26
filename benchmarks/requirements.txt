@@ -1,0 +1,5 @@
+# Benchmark & evaluation dependencies (kept separate from backend/requirements.txt)
+pytest>=8.0.0
+pandas>=2.0.0
+# Optional: install ragas for LLM-assisted RAGAS metrics
+# ragas>=0.2.0

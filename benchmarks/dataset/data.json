@@ -1,0 +1,1267 @@
+{
+  "dataset_version": "1.0.0",
+  "synthetic_only": true,
+  "num_resumes": 10,
+  "num_job_descriptions": 10,
+  "num_queries": 50,
+  "documents": [
+    {
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-01 | Senior Python Engineer | candidate01@example.invalid\n\nSummary: 6 years building high-throughput FastAPI microservices and event-driven pipelines in Python 3.11 for fintech settlement workloads.\n\nExperience - NovaPay Systems (2022-2026):\nDesigned async FastAPI ingestion services handling 18,000 requests/min using asyncio, httpx connection pooling, and Redis rate limiting.\n\nBuilt Kafka consumer groups with idempotent PostgreSQL upserts and dead-letter queues, cutting duplicate ledger writes by 99.4%.\n\nSkills: Python, FastAPI, asyncio, PostgreSQL, Redis, Kafka, Docker, Kubernetes.",
+      "job_description": "Senior Python Backend Engineer - ApexCloud\n\nAbout the Role:\nJoin our Core Platform team to architect low-latency APIs and reliable event-driven data pipelines.\n\nRequirements:\n- 5+ years of production Python and FastAPI or Django experience.\n- Deep expertise in asyncio concurrency and connection pool tuning.\n- Hands-on experience with Kafka event streaming and idempotent consumers.\n- Strong PostgreSQL query optimization and Redis caching patterns.\n\nNice to Have: Kubernetes horizontal pod autoscaling and Prometheus metrics."
+    },
+    {
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-02 | Senior Frontend Engineer | candidate02@example.invalid\n\nSummary: 5 years crafting accessible React and Next.js App Router applications with strict TypeScript and Core Web Vitals optimization.\n\nExperience - LumaCommerce (2022-2026):\nMigrated storefront to Next.js Server Components and streaming SSR, reducing Largest Contentful Paint (LCP) from 3.4s to 1.3s.\n\nImplemented WCAG 2.1 AA design system components in Tailwind CSS with Playwright visual regression and Vitest unit coverage.\n\nSkills: TypeScript, React 19, Next.js App Router, Tailwind CSS, Playwright.",
+      "job_description": "Senior Frontend Engineer - PixelCraft\n\nAbout the Role:\nLead frontend architecture for our collaborative SaaS workspace.\n\nRequirements:\n- 4+ years with React, TypeScript, and Next.js App Router.\n- Proven track record optimizing Core Web Vitals (LCP, CLS, INP).\n- Experience with Server Components, streaming SSR, and caching.\n- Commitment to WCAG accessibility and automated Playwright E2E testing.\n\nTech Stack: Next.js, TypeScript, Tailwind CSS, TanStack Query, Playwright."
+    },
+    {
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-03 | GenAI & ML Engineer | candidate03@example.invalid\n\nSummary: 5 years building production NLP pipelines, dense retrieval systems, and LLM evaluation harnesses.\n\nExperience - SynthMind Labs (2023-2026):\nBuilt hybrid BM25 + ChromaDB dense retrieval with cross-encoder reranking, improving Recall@5 from 0.68 to 0.91 on internal enterprise docs.\n\nDesigned automated RAGAS faithfulness and hallucination guardrails for Llama 3 and Qwen models served on Groq and vLLM.\n\nSkills: Python, PyTorch, LangChain, ChromaDB, SentenceTransformers, RAGAS.",
+      "job_description": "Senior GenAI Engineer - VectorScale\n\nAbout the Role:\nOwn retrieval quality, chunking strategies, and LLM evaluation pipelines.\n\nRequirements:\n- Experience designing RAG pipelines with LangChain and vector databases.\n- Strong grasp of chunking trade-offs, embedding models, and hybrid search.\n- Experience evaluating RAG with Precision@K, MRR, and RAGAS faithfulness.\n- Production inference optimization with Groq, vLLM, or TensorRT-LLM.\n\nTech Stack: Python, LangChain, ChromaDB, PyTorch, RAGAS, Groq."
+    },
+    {
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "resume_text": "Candidate-04 | Staff Data Engineer | candidate04@example.invalid\n\nSummary: 8 years architecting petabyte-scale lakehouse pipelines with Apache Spark, dbt, and Airflow on AWS.\n\nExperience - VertexData Corp (2021-2026):\nRe-architected Spark structured streaming jobs writing to Apache Iceberg tables, cutting EMR compute spend by 42% via Z-order compaction.\n\nBuilt Great Expectations data quality contracts in Airflow DAGs with automated schema drift alerts for 140+ downstream analytics models.\n\nSkills: Python, PySpark, Apache Iceberg, Airflow, dbt, Snowflake, SQL.",
+      "job_description": "Staff Data Engineer - OrbitAnalytics\n\nAbout the Role:\nLead our lakehouse platform and streaming ETL reliability.\n\nRequirements:\n- 7+ years building distributed ETL/ELT pipelines with PySpark and SQL.\n- Deep expertise with Apache Iceberg or Delta Lake table formats.\n- Orchestration experience with Apache Airflow and dbt transformations.\n- Proven data quality testing and schema evolution governance.\n\nTech Stack: PySpark, Apache Iceberg, Airflow, dbt, Snowflake, AWS S3."
+    },
+    {
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-05 | Senior Platform Engineer | candidate05@example.invalid\n\nSummary: 6 years automating multi-region AWS infrastructure with Terraform, Kubernetes (EKS), and GitOps.\n\nExperience - CloudHarbor Inc (2022-2026):\nManaged 14 production EKS clusters with ArgoCD GitOps, Cilium eBPF networking, and Karpenter node autoscaling.\n\nBuilt reusable Terraform modules and OIDC-federated GitHub Actions pipelines, eliminating static IAM keys across 45 microservices.\n\nSkills: Terraform, Kubernetes, EKS, ArgoCD, AWS, GitHub Actions, Helm.",
+      "job_description": "Senior Platform Engineer - StratosInfra\n\nAbout the Role:\nScale our multi-tenant Kubernetes platform and zero-trust CI/CD pipelines.\n\nRequirements:\n- 5+ years managing production Kubernetes (EKS or GKE) clusters.\n- Infrastructure as Code mastery with Terraform state management.\n- GitOps deployment workflows using ArgoCD or Flux.\n- CI/CD security hardening with OIDC federation and secret scanning.\n\nTech Stack: AWS, EKS, Terraform, ArgoCD, Helm, GitHub Actions, Cilium."
+    },
+    {
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "resume_text": "Candidate-06 | Full-Stack Engineer | candidate06@example.invalid\n\nSummary: 3.5 years building B2B SaaS products with TypeScript, Node.js, GraphQL, and PostgreSQL.\n\nExperience - LedgerFlow (2023-2026):\nDeveloped Apollo GraphQL federated subgraphs backed by Prisma and PostgreSQL, using DataLoader batching to resolve N+1 query bottlenecks.\n\nBuilt React invoice dashboards with optimistic UI updates and role-based access control (RBAC) middleware.\n\nSkills: TypeScript, Node.js, GraphQL, Apollo, PostgreSQL, Prisma, React.",
+      "job_description": "Full-Stack Engineer - FinPulse\n\nAbout the Role:\nBuild customer-facing financial workflows across React and Node.js APIs.\n\nRequirements:\n- 3+ years with Node.js, TypeScript, and React.\n- Experience designing GraphQL schemas and preventing N+1 queries.\n- Strong PostgreSQL schema design, indexing, and transaction handling.\n- Familiarity with RBAC authorization and automated API integration tests.\n\nTech Stack: TypeScript, Node.js, GraphQL, PostgreSQL, Prisma, React."
+    },
+    {
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-07 | Senior iOS Engineer | candidate07@example.invalid\n\nSummary: 6 years building offline-first iOS applications in Swift, SwiftUI, and CoreData with 99.95% crash-free sessions.\n\nExperience - PulseHealth Mobile (2022-2026):\nArchitected Swift Concurrency (async/await, Actors) sync engine with background URLSession transfers and SQLite conflict resolution.\n\nReduced app cold launch time by 38% using Instruments Time Profiler and lazy SwiftUI view composition.\n\nSkills: Swift, SwiftUI, Swift Concurrency, CoreData, XCTest, Instruments.",
+      "job_description": "Senior iOS Engineer - CareSync\n\nAbout the Role:\nBuild reliable, offline-capable healthcare mobile experiences.\n\nRequirements:\n- 5+ years of native iOS development in Swift and SwiftUI.\n- Deep understanding of Swift Concurrency (actors, structured tasks).\n- Experience with offline persistence (CoreData or SQLite) and sync.\n- Proficiency profiling memory leaks and launch latency with Instruments.\n\nTech Stack: Swift 6, SwiftUI, Actors, CoreData, XCTest, Fastlane."
+    },
+    {
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-08 | Application Security Engineer | candidate08@example.invalid\n\nSummary: 5 years securing cloud-native APIs, OAuth2/OIDC identity flows, and CI/CD supply chains.\n\nExperience - ShieldBank (2022-2026):\nLed threat modeling and SAST/DAST automation (Semgrep, OWASP ZAP) in GitLab CI, reducing critical OWASP Top 10 findings in production by 76%.\n\nHardened OAuth2 PKCE + JWT rotation flows and implemented HashiCorp Vault dynamic database credentials.\n\nSkills: AppSec, OAuth2, OIDC, JWT, Semgrep, OWASP ZAP, HashiCorp Vault.",
+      "job_description": "Senior Application Security Engineer - VaultGate\n\nAbout the Role:\nPartner with product engineering to secure APIs, auth flows, and CI/CD.\n\nRequirements:\n- 4+ years in Application Security, threat modeling, and code review.\n- Deep knowledge of OAuth2, OIDC, PKCE, and JWT security pitfalls.\n- Experience integrating SAST/DAST tooling (Semgrep, ZAP) into CI/CD.\n- Familiarity with secrets management (HashiCorp Vault or AWS KMS).\n\nTech Stack: OAuth2/OIDC, Semgrep, OWASP ZAP, HashiCorp Vault, Python."
+    },
+    {
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "resume_text": "Candidate-09 | Senior SRE | candidate09@example.invalid\n\nSummary: 6 years improving distributed system reliability, SLO governance, and OpenTelemetry observability.\n\nExperience - StreamGrid (2022-2026):\nDefined multi-window error budget burn-rate alerts in Prometheus/Alertmanager, cutting false-positive pager noise by 64%.\n\nRolled out OpenTelemetry distributed tracing across 30 Go and Python services with Grafana Tempo, reducing MTTR from 48 minutes to 14 minutes.\n\nSkills: SRE, Prometheus, Grafana, OpenTelemetry,SLO/SLI, Kubernetes, Go.",
+      "job_description": "Senior Site Reliability Engineer - HyperScale\n\nAbout the Role:\nDrive reliability, observability, and incident response for core services.\n\nRequirements:\n- 5+ years in SRE or production infrastructure engineering.\n- Expertise designing SLIs, SLOs, and error-budget burn-rate alerting.\n- Hands-on experience with OpenTelemetry, Prometheus, and Grafana.\n- Experience leading blameless postmortems and chaos engineering drills.\n\nTech Stack: Prometheus, Grafana Tempo, OpenTelemetry, Kubernetes, Go, Python."
+    },
+    {
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "resume_text": "Candidate-10 | Lead QA & Performance Engineer | candidate10@example.invalid\n\nSummary: 6 years building API contract tests, k6 load testing suites, and flake-free CI test gates.\n\nExperience - MetroCart (2022-2026):\nBuilt distributed k6 load tests simulating 25,000 concurrent checkout users, identifying a PostgreSQL connection pool bottleneck before Black Friday.\n\nImplemented Pact consumer-driven contract testing and pytest parallelization, cutting CI regression runtime from 45 minutes to 9 minutes.\n\nSkills: pytest, k6, Locust, Pact, Playwright, Python, PostgreSQL, CI/CD.",
+      "job_description": "Lead QA & Performance Engineer - ScaleShop\n\nAbout the Role:\nOwn automated quality gates, load testing, and release confidence.\n\nRequirements:\n- 5+ years in test automation with pytest or Playwright.\n- Experience designing load and stress tests using k6 or Locust.\n- Knowledge of P95/P99 latency profiling and bottleneck isolation.\n- Experience with API contract testing (Pact) in CI/CD pipelines.\n\nTech Stack: Python, pytest, k6, Locust, Pact, Playwright, GitHub Actions."
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "Q01",
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "FastAPI asyncio concurrency and httpx connection pooling",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "httpx connection pooling",
+        "asyncio concurrency"
+      ],
+      "expected_keywords": [
+        "asyncio",
+        "FastAPI",
+        "connection",
+        "concurrency"
+      ]
+    },
+    {
+      "query_id": "Q02",
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Kafka idempotent consumers and dead-letter queues",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Kafka consumer groups",
+        "idempotent consumers"
+      ],
+      "expected_keywords": [
+        "Kafka",
+        "idempotent",
+        "dead-letter",
+        "consumer"
+      ]
+    },
+    {
+      "query_id": "Q03",
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "PostgreSQL query optimization and Redis caching",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description",
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "PostgreSQL query optimization",
+        "Redis rate limiting"
+      ],
+      "expected_keywords": [
+        "PostgreSQL",
+        "Redis",
+        "cache",
+        "query"
+      ]
+    },
+    {
+      "query_id": "Q04",
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Kubernetes horizontal pod autoscaling and Prometheus monitoring",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Kubernetes horizontal pod autoscaling"
+      ],
+      "expected_keywords": [
+        "Kubernetes",
+        "autoscaling",
+        "Prometheus",
+        "metrics"
+      ]
+    },
+    {
+      "query_id": "Q05",
+      "domain_id": "python_backend",
+      "domain_name": "Backend Python & Distributed Systems",
+      "position": "Senior Python Backend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Fintech settlement microservices architecture",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "fintech settlement workloads"
+      ],
+      "expected_keywords": [
+        "microservices",
+        "settlement",
+        "FastAPI",
+        "Python"
+      ]
+    },
+    {
+      "query_id": "Q06",
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Next.js Server Components and streaming SSR",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Next.js Server Components",
+        "streaming SSR"
+      ],
+      "expected_keywords": [
+        "Next.js",
+        "Server Components",
+        "SSR",
+        "streaming"
+      ]
+    },
+    {
+      "query_id": "Q07",
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Core Web Vitals optimization for LCP and INP",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Largest Contentful Paint",
+        "Core Web Vitals"
+      ],
+      "expected_keywords": [
+        "LCP",
+        "Core Web Vitals",
+        "performance",
+        "rendering"
+      ]
+    },
+    {
+      "query_id": "Q08",
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "WCAG 2.1 accessibility and design system components",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "WCAG 2.1 AA",
+        "WCAG accessibility"
+      ],
+      "expected_keywords": [
+        "WCAG",
+        "accessibility",
+        "ARIA",
+        "components"
+      ]
+    },
+    {
+      "query_id": "Q09",
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Playwright end-to-end and visual regression testing",
+      "difficulty": "easy",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Playwright visual regression",
+        "Playwright E2E"
+      ],
+      "expected_keywords": [
+        "Playwright",
+        "testing",
+        "regression",
+        "E2E"
+      ]
+    },
+    {
+      "query_id": "Q10",
+      "domain_id": "frontend_nextjs",
+      "domain_name": "Frontend React, Next.js & TypeScript",
+      "position": "Senior Frontend Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "TanStack Query client state and server caching",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "TanStack Query"
+      ],
+      "expected_keywords": [
+        "TanStack",
+        "caching",
+        "state",
+        "TypeScript"
+      ]
+    },
+    {
+      "query_id": "Q11",
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Hybrid BM25 and dense retrieval with cross-encoder reranking",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "hybrid BM25 + ChromaDB",
+        "hybrid search"
+      ],
+      "expected_keywords": [
+        "BM25",
+        "reranking",
+        "dense",
+        "retrieval"
+      ]
+    },
+    {
+      "query_id": "Q12",
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "RAG evaluation metrics Precision@K, MRR, and faithfulness",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "RAGAS faithfulness",
+        "Precision@K, MRR"
+      ],
+      "expected_keywords": [
+        "Precision",
+        "MRR",
+        "faithfulness",
+        "RAGAS"
+      ]
+    },
+    {
+      "query_id": "Q13",
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Document chunking strategies and embedding model trade-offs",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "chunking trade-offs"
+      ],
+      "expected_keywords": [
+        "chunking",
+        "embedding",
+        "overlap",
+        "context"
+      ]
+    },
+    {
+      "query_id": "Q14",
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "LLM inference optimization using Groq and vLLM",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Groq and vLLM",
+        "Groq, vLLM"
+      ],
+      "expected_keywords": [
+        "Groq",
+        "vLLM",
+        "latency",
+        "inference"
+      ]
+    },
+    {
+      "query_id": "Q15",
+      "domain_id": "ml_rag",
+      "domain_name": "Machine Learning, NLP & RAG Systems",
+      "position": "Senior GenAI / ML Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Hallucination guardrails for enterprise RAG assistants",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "hallucination guardrails"
+      ],
+      "expected_keywords": [
+        "hallucination",
+        "guardrails",
+        "grounding",
+        "RAG"
+      ]
+    },
+    {
+      "query_id": "Q16",
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "topic": "Apache Iceberg Z-order compaction and Spark streaming",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Z-order compaction",
+        "Apache Iceberg"
+      ],
+      "expected_keywords": [
+        "Iceberg",
+        "Spark",
+        "compaction",
+        "streaming"
+      ]
+    },
+    {
+      "query_id": "Q17",
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "topic": "Data quality contracts and schema drift governance in Airflow",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Great Expectations",
+        "schema evolution"
+      ],
+      "expected_keywords": [
+        "Airflow",
+        "schema",
+        "quality",
+        "contracts"
+      ]
+    },
+    {
+      "query_id": "Q18",
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "topic": "dbt incremental models and Snowflake warehouse optimization",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description",
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "dbt transformations",
+        "Snowflake"
+      ],
+      "expected_keywords": [
+        "dbt",
+        "Snowflake",
+        "SQL",
+        "incremental"
+      ]
+    },
+    {
+      "query_id": "Q19",
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "topic": "PySpark shuffle tuning and partition skew mitigation",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "distributed ETL/ELT pipelines with PySpark"
+      ],
+      "expected_keywords": [
+        "PySpark",
+        "shuffle",
+        "partition",
+        "skew"
+      ]
+    },
+    {
+      "query_id": "Q20",
+      "domain_id": "data_engineering",
+      "domain_name": "Data Engineering, ETL & Apache Spark",
+      "position": "Staff Data Engineer",
+      "level": "staff",
+      "interview_type": "technical",
+      "topic": "Reducing AWS EMR compute costs for batch pipelines",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "cutting EMR compute spend by 42%"
+      ],
+      "expected_keywords": [
+        "EMR",
+        "cost",
+        "Spark",
+        "AWS"
+      ]
+    },
+    {
+      "query_id": "Q21",
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "ArgoCD GitOps workflows and Helm chart promotion",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "ArgoCD GitOps",
+        "ArgoCD or Flux"
+      ],
+      "expected_keywords": [
+        "ArgoCD",
+        "GitOps",
+        "Helm",
+        "Kubernetes"
+      ]
+    },
+    {
+      "query_id": "Q22",
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Terraform state locking and reusable module design",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Terraform modules",
+        "Terraform state management"
+      ],
+      "expected_keywords": [
+        "Terraform",
+        "state",
+        "modules",
+        "IaC"
+      ]
+    },
+    {
+      "query_id": "Q23",
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "OIDC federation in GitHub Actions to eliminate static IAM keys",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "OIDC-federated GitHub Actions",
+        "OIDC federation"
+      ],
+      "expected_keywords": [
+        "OIDC",
+        "IAM",
+        "GitHub Actions",
+        "security"
+      ]
+    },
+    {
+      "query_id": "Q24",
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Karpenter node autoscaling and Cilium eBPF networking in EKS",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "Cilium eBPF networking"
+      ],
+      "expected_keywords": [
+        "Karpenter",
+        "Cilium",
+        "EKS",
+        "autoscaling"
+      ]
+    },
+    {
+      "query_id": "Q25",
+      "domain_id": "devops_k8s",
+      "domain_name": "DevOps, Cloud Infrastructure & Kubernetes",
+      "position": "Senior DevOps / Platform Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Multi-tenant Kubernetes cluster isolation and network policies",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "multi-tenant Kubernetes platform"
+      ],
+      "expected_keywords": [
+        "multi-tenant",
+        "Kubernetes",
+        "network",
+        "isolation"
+      ]
+    },
+    {
+      "query_id": "Q26",
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "topic": "Resolving GraphQL N+1 query bottlenecks with DataLoader",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "DataLoader batching",
+        "preventing N+1 queries"
+      ],
+      "expected_keywords": [
+        "GraphQL",
+        "DataLoader",
+        "N+1",
+        "batching"
+      ]
+    },
+    {
+      "query_id": "Q27",
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "topic": "PostgreSQL transactions, indexing, and Prisma ORM trade-offs",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Prisma and PostgreSQL",
+        "PostgreSQL schema design"
+      ],
+      "expected_keywords": [
+        "PostgreSQL",
+        "Prisma",
+        "indexing",
+        "transactions"
+      ]
+    },
+    {
+      "query_id": "Q28",
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "topic": "Role-based access control RBAC middleware in Node.js",
+      "difficulty": "easy",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "role-based access control",
+        "RBAC authorization"
+      ],
+      "expected_keywords": [
+        "RBAC",
+        "authorization",
+        "middleware",
+        "Node.js"
+      ]
+    },
+    {
+      "query_id": "Q29",
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "topic": "Apollo GraphQL federated subgraphs architecture",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "Apollo GraphQL federated subgraphs"
+      ],
+      "expected_keywords": [
+        "Apollo",
+        "federated",
+        "GraphQL",
+        "subgraphs"
+      ]
+    },
+    {
+      "query_id": "Q30",
+      "domain_id": "fullstack_node",
+      "domain_name": "Full-Stack Node.js, PostgreSQL & GraphQL",
+      "position": "Mid-Level Full-Stack Engineer",
+      "level": "mid",
+      "interview_type": "technical",
+      "topic": "Optimistic UI updates in React financial dashboards",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "optimistic UI updates"
+      ],
+      "expected_keywords": [
+        "React",
+        "optimistic",
+        "UI",
+        "state"
+      ]
+    },
+    {
+      "query_id": "Q31",
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Swift Concurrency actors and structured task cancellation",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Swift Concurrency",
+        "actors, structured tasks"
+      ],
+      "expected_keywords": [
+        "Swift",
+        "Actors",
+        "async/await",
+        "concurrency"
+      ]
+    },
+    {
+      "query_id": "Q32",
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Offline-first persistence and conflict resolution in CoreData/SQLite",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "SQLite conflict resolution",
+        "offline persistence"
+      ],
+      "expected_keywords": [
+        "offline",
+        "CoreData",
+        "SQLite",
+        "sync"
+      ]
+    },
+    {
+      "query_id": "Q33",
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Profiling iOS cold launch latency and memory leaks with Instruments",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Instruments Time Profiler",
+        "profiling memory leaks"
+      ],
+      "expected_keywords": [
+        "Instruments",
+        "launch",
+        "memory",
+        "profiling"
+      ]
+    },
+    {
+      "query_id": "Q34",
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Background URLSession transfers in iOS",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "background URLSession transfers"
+      ],
+      "expected_keywords": [
+        "URLSession",
+        "background",
+        "iOS",
+        "sync"
+      ]
+    },
+    {
+      "query_id": "Q35",
+      "domain_id": "mobile_ios",
+      "domain_name": "Mobile Engineering (iOS Swift & React Native)",
+      "position": "Senior iOS Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "SwiftUI state management and lazy view composition",
+      "difficulty": "easy",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "lazy SwiftUI view composition",
+        "Swift and SwiftUI"
+      ],
+      "expected_keywords": [
+        "SwiftUI",
+        "view",
+        "state",
+        "performance"
+      ]
+    },
+    {
+      "query_id": "Q36",
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "OAuth2 PKCE flow and JWT token rotation security",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "OAuth2 PKCE + JWT",
+        "JWT security pitfalls"
+      ],
+      "expected_keywords": [
+        "OAuth2",
+        "PKCE",
+        "JWT",
+        "rotation"
+      ]
+    },
+    {
+      "query_id": "Q37",
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Integrating Semgrep SAST and OWASP ZAP DAST into CI/CD",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Semgrep, OWASP ZAP",
+        "SAST/DAST tooling"
+      ],
+      "expected_keywords": [
+        "Semgrep",
+        "OWASP",
+        "SAST",
+        "DAST"
+      ]
+    },
+    {
+      "query_id": "Q38",
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Dynamic database credentials with HashiCorp Vault",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "HashiCorp Vault dynamic",
+        "secrets management"
+      ],
+      "expected_keywords": [
+        "Vault",
+        "credentials",
+        "secrets",
+        "rotation"
+      ]
+    },
+    {
+      "query_id": "Q39",
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Threat modeling methodology for cloud-native APIs",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Led threat modeling",
+        "threat modeling"
+      ],
+      "expected_keywords": [
+        "threat",
+        "modeling",
+        "OWASP",
+        "API"
+      ]
+    },
+    {
+      "query_id": "Q40",
+      "domain_id": "appsec_iam",
+      "domain_name": "Cybersecurity, AppSec & IAM",
+      "position": "Senior Application Security Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Preventing SSRF and broken object-level authorization (BOLA)",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "secure APIs, auth flows"
+      ],
+      "expected_keywords": [
+        "SSRF",
+        "authorization",
+        "API",
+        "security"
+      ]
+    },
+    {
+      "query_id": "Q41",
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "topic": "Designing multi-window error budget burn-rate alerts",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "error budget burn-rate alerts",
+        "burn-rate alerting"
+      ],
+      "expected_keywords": [
+        "SLO",
+        "error budget",
+        "burn-rate",
+        "Prometheus"
+      ]
+    },
+    {
+      "query_id": "Q42",
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "topic": "OpenTelemetry distributed tracing and Grafana Tempo for MTTR",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "OpenTelemetry distributed tracing",
+        "OpenTelemetry, Prometheus"
+      ],
+      "expected_keywords": [
+        "OpenTelemetry",
+        "tracing",
+        "Tempo",
+        "MTTR"
+      ]
+    },
+    {
+      "query_id": "Q43",
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "topic": "Blameless postmortems and chaos engineering drills",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "blameless postmortems and chaos engineering"
+      ],
+      "expected_keywords": [
+        "postmortem",
+        "chaos",
+        "incident",
+        "reliability"
+      ]
+    },
+    {
+      "query_id": "Q44",
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "topic": "Reducing pager fatigue and false-positive alerts",
+      "difficulty": "easy",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "false-positive pager noise by 64%"
+      ],
+      "expected_keywords": [
+        "alerts",
+        "pager",
+        "noise",
+        "Prometheus"
+      ]
+    },
+    {
+      "query_id": "Q45",
+      "domain_id": "sre_observability",
+      "domain_name": "Site Reliability Engineering & Observability",
+      "position": "Senior Site Reliability Engineer",
+      "level": "senior",
+      "interview_type": "system_design",
+      "topic": "High-cardinality metrics challenges in Prometheus",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Job description",
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "Prometheus, and Grafana",
+        "Prometheus/Alertmanager"
+      ],
+      "expected_keywords": [
+        "Prometheus",
+        "cardinality",
+        "metrics",
+        "observability"
+      ]
+    },
+    {
+      "query_id": "Q46",
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Designing distributed k6 load tests for peak checkout traffic",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "distributed k6 load tests",
+        "k6 or Locust"
+      ],
+      "expected_keywords": [
+        "k6",
+        "load",
+        "concurrent",
+        "bottleneck"
+      ]
+    },
+    {
+      "query_id": "Q47",
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Consumer-driven contract testing with Pact in CI/CD",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "Pact consumer-driven contract",
+        "contract testing (Pact)"
+      ],
+      "expected_keywords": [
+        "Pact",
+        "contract",
+        "API",
+        "CI/CD"
+      ]
+    },
+    {
+      "query_id": "Q48",
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "pytest parallelization and eliminating flaky tests",
+      "difficulty": "medium",
+      "expected_sources": [
+        "Candidate resume",
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "pytest parallelization",
+        "pytest or Playwright"
+      ],
+      "expected_keywords": [
+        "pytest",
+        "parallel",
+        "flaky",
+        "regression"
+      ]
+    },
+    {
+      "query_id": "Q49",
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "P95 and P99 latency profiling under stress",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Job description"
+      ],
+      "expected_chunk_markers": [
+        "P95/P99 latency profiling"
+      ],
+      "expected_keywords": [
+        "P95",
+        "P99",
+        "latency",
+        "profiling"
+      ]
+    },
+    {
+      "query_id": "Q50",
+      "domain_id": "qa_performance",
+      "domain_name": "QA Automation & Performance Engineering",
+      "position": "Lead QA & Performance Engineer",
+      "level": "senior",
+      "interview_type": "technical",
+      "topic": "Isolating database connection pool bottlenecks during load tests",
+      "difficulty": "hard",
+      "expected_sources": [
+        "Candidate resume"
+      ],
+      "expected_chunk_markers": [
+        "PostgreSQL connection pool bottleneck"
+      ],
+      "expected_keywords": [
+        "connection pool",
+        "PostgreSQL",
+        "load",
+        "bottleneck"
+      ]
+    }
+  ]
+}
